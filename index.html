@@ -82,11 +82,11 @@ body.play .view{flex:1;min-height:0;min-width:0;max-width:100%;max-height:none;o
 <script src="nav_data.js"></script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},NAV=window.NAV||[],cur=null,ri=0,si=0,timer=null,seq=[],pos=0,AUD=new Audio(),playing=false,SB=null,USER=null,LSU='sapnav_ctl_user',CFG={url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV'};
+var $=function(i){return document.getElementById(i)},NAV=window.NAV||[],cur=null,ri=0,si=0,timer=null,seq=[],pos=0,AUD=new Audio(),playing=false,SB=null,USER=null,DEMO=location.search.indexOf('demo=1')>-1,DEMOC=['SCC4','SE09','SM20'],ENROL='https://tibgrcprof.com/enrol/sox-navigation',LSU='sapnav_ctl_user',CFG={url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV'};
 function view(v){['vLogin','vHome','vPlay'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});document.body.classList.toggle('play',v==='vPlay')}
 function remember(u){try{if(u&&u.id)localStorage.setItem(LSU,JSON.stringify({id:u.id,email:u.email}))}catch(e){}}
 function remembered(){try{return JSON.parse(localStorage.getItem(LSU)||'null')}catch(e){return null}}
-function enter(){$('who').innerHTML=esc(USER.email||'')+' <button id="so">Sign out</button>';$('so').onclick=function(){try{localStorage.removeItem(LSU)}catch(e){}var p=SB?SB.auth.signOut():null;if(p&&p.then)p.then(function(){location.reload()},function(){location.reload()});else location.reload()};view('vHome');home()}
+function enter(){if(DEMO){$('who').innerHTML='Free demo \u00b7 <a href="'+ENROL+'" style="color:inherit">Enrol</a>';view('vHome');home();return}$('who').innerHTML=esc(USER.email||'')+' <button id="so">Sign out</button>';$('so').onclick=function(){try{localStorage.removeItem(LSU)}catch(e){}var p=SB?SB.auth.signOut():null;if(p&&p.then)p.then(function(){location.reload()},function(){location.reload()});else location.reload()};view('vHome');home()}
 function init(){try{SB=supabase.createClient(CFG.url,CFG.key)}catch(e){SB=null}
  if(location.search.indexOf('demo=1')>-1){window.__t={n:function(){return seq.length},go:function(i){pos=i;show()}};USER={email:'demo'};enter();return}
  function fallback(){var u=remembered();if(u){USER=u;enter();return true}view('vLogin');return false}
@@ -95,11 +95,11 @@ function init(){try{SB=supabase.createClient(CFG.url,CFG.key)}catch(e){SB=null}
  $('rs').onclick=function(){var e=$('em').value.trim().toLowerCase();if(!e){$('lm').textContent='Type your email first.';return}if(!SB){$('lm').textContent='You need internet to reset a password.';return}SB.auth.resetPasswordForEmail(e,{redirectTo:location.href.split('?')[0]}).then(function(){$('lm').textContent='If that email has an account, a reset link is on its way.'})}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function home(){var q=$('q').value.trim().toLowerCase(),h='';
- NAV.forEach(function(g,gi){var items=g.navs.map(function(n,ni){return{n:n,k:gi+'_'+ni}}).filter(function(x){return !q||(x.n.code+' '+x.n.name+' '+x.n.why).toLowerCase().indexOf(q)>-1});
+ NAV.forEach(function(g,gi){var items=g.navs.map(function(n,ni){return{n:n,k:gi+'_'+ni}}).filter(function(x){return (!DEMO||DEMOC.indexOf(x.n.code)>-1)&&(!q||(x.n.code+' '+x.n.name+' '+x.n.why).toLowerCase().indexOf(q)>-1)});
   if(!items.length)return;h+='<h2>'+esc(g.group)+'</h2><div class="grid">';
   items.forEach(function(x){h+='<button class="nav" data-k="'+x.k+'"><span class="code">'+esc(x.n.code).replace(/([_\/])/g,'$1<wbr>')+'</span><span><b>'+esc(x.n.name)+'</b><small>'+esc(x.n.why)+'</small><span class="tags">'+x.n.routes.map(function(r){return '<span class="tag">'+esc(r.label)+'</span>'}).join('')+'</span></span></button>'});
   h+='</div>'});
- $('list').innerHTML=h||'<p class="intro">Nothing matches that search.</p>';
+ if(DEMO)h='<p class="intro"><b>Free demo.</b> Three of the SOX navigations are open. The full app has all 19. <a href="'+ENROL+'">Enrol for the full app</a></p>'+h;$('list').innerHTML=h||'<p class="intro">Nothing matches that search.</p>';
  [].forEach.call(document.querySelectorAll('.nav'),function(b){b.onclick=function(){var k=b.getAttribute('data-k').split('_');open(NAV[+k[0]].navs[+k[1]])}})}
 function open(n){cur=n;seq=[];n.routes.forEach(function(r,i){r.steps.forEach(function(st,j){seq.push({r:i,j:j})})});pos=0;view('vPlay');$('pt').textContent=n.code+' \u00b7 '+n.name;playing=true;btn();show();window.scrollTo(0,0)}
 function btn(){$('bPlay').textContent=playing?'Pause':(pos>=seq.length-1?'Play again':'Play')}
