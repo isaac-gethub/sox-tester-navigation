@@ -44,7 +44,7 @@ body.play header{padding:8px 12px}body.play header b{font-size:16px}body.play #w
 body.play main{flex:1;min-height:0;max-width:none;width:100%;padding:8px;display:flex}
 body.play #vPlay{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px}
 body.play .side{min-width:0}
-body.play .top{margin:0 0 6px;flex-wrap:nowrap}body.play .top .btn{flex:1}
+body.play .top{margin:0 0 6px;flex-wrap:nowrap}body.play .top .btn{flex:1;padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap}
 body.play .ttl{font-size:16px;margin-bottom:6px}
 body.play .cap{margin:0;min-height:0;padding:9px 12px;font-size:16px}
 body.play .view{flex:1;min-height:0;min-width:0;max-width:100%;max-height:none;overflow:auto}
@@ -71,7 +71,7 @@ body.play .view{flex:1;min-height:0;min-width:0;max-width:100%;max-height:none;o
 </section>
 <section id="vPlay" class="hide">
  <div class="side">
-  <div class="top"><button class="btn" id="bBack">&larr; All navigations</button><button class="btn pri" id="bPlay">Pause</button></div>
+  <div class="top"><button class="btn" id="bBack">&larr; All</button><button class="btn" id="bPrev">&lsaquo; Previous</button><button class="btn pri" id="bPlay">Pause</button><button class="btn" id="bNext">Next &rsaquo;</button></div>
   <div class="ttl" id="pt"></div>
   <div class="cap"><i id="sn"></i><span id="cp"></span></div>
  </div>
@@ -107,6 +107,7 @@ function show(){var q=seq[pos],r=cur.routes[q.r],s=r.steps[q.j];
  $('sn').textContent=r.label+' \u00b7 step '+(q.j+1)+' of '+r.steps.length;$('cp').textContent=s.cap;
  var im=$('im');im.onload=place;im.src='img/'+s.img;im.alt=s.cap;
  var h=$('hl');if(s.hl){h.classList.remove('hide');h.style.left=(s.hl[0]/s.w*100)+'%';h.style.top=(s.hl[1]/s.h*100)+'%';h.style.width=(s.hl[2]/s.w*100)+'%';h.style.height=(s.hl[3]/s.h*100)+'%'}else h.classList.add('hide');
+ $('bPrev').disabled=pos<=0;$('bNext').disabled=pos>=seq.length-1;
  place();if(playing)say(s);
  if(pos<seq.length-1){var n=seq[pos+1],p=new Image();p.src='img/'+cur.routes[n.r].steps[n.j].img}}
 function place(){if(!cur)return;var q=seq[pos],s=cur.routes[q.r].steps[q.j],v=$('view'),w=$('wrap');
@@ -119,6 +120,8 @@ AUD.onended=function(){if(playing)later(900)};AUD.onerror=function(){if(playing)
 function next(){if(pos>=seq.length-1){playing=false;btn();return}pos++;show();if(pos>=seq.length-1&&!playing)btn()}
 function halt(){playing=false;if(timer){clearTimeout(timer);timer=null}try{AUD.pause()}catch(e){}btn()}
 $('bPlay').onclick=function(){if(playing){halt();return}playing=true;if(pos>=seq.length-1)pos=0;btn();show()};
+function step(d){var p=pos+d;if(p<0||p>=seq.length)return;if(timer){clearTimeout(timer);timer=null}try{AUD.pause()}catch(e){}pos=p;show();btn()}
+$('bPrev').onclick=function(){step(-1)};$('bNext').onclick=function(){step(1)};
 $('bBack').onclick=function(){halt();cur=null;view('vHome')};
 $('q').oninput=home;window.addEventListener('resize',place);
 init();
